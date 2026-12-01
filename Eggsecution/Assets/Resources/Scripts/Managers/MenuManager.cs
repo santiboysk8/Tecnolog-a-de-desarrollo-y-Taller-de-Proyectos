@@ -41,7 +41,7 @@ public class MenuManager : MonoBehaviour
     private void OnPlay()
     {
         Time.timeScale = 1;
-        RunData.CurrentZone = 0; 
+        RunData.ResetRun(); 
         SceneManager.LoadScene(_escenaSiguiente);
     }
 

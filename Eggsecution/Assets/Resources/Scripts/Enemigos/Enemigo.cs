@@ -13,6 +13,11 @@ public abstract class Enemigo : Personaje
     [Header("VISUAL")]
     [SerializeField] protected bool _spriteMiraDerecha = true;   // NUEVO: marca hacia dónde mira el sprite tal y como está dibujado
 
+    [Header("Drop")]
+    [SerializeField] protected GameObject _coinPrefab;
+    [SerializeField, Range (0f, 1f)] protected float _dropChance = 0.6f;
+    [SerializeField] protected int _minCoins = 1;
+    [SerializeField] protected int _maxCoins = 3;
     protected Transform _objetivo;               // El jugador al que tiene fijado. null = no tiene a nadie
     protected Rigidbody2D _rb;                   // protected → los hijos lo pueden usar
     protected SpriteRenderer _spriteRenderer;    // NUEVO: para girar el sprite
@@ -126,6 +131,7 @@ public abstract class Enemigo : Personaje
     protected override void Morir()
     {
         base.Morir();
+        DropCoins(); 
         Destroy(gameObject);
     }
 
@@ -136,5 +142,18 @@ public abstract class Enemigo : Personaje
         Gizmos.DrawWireSphere(transform.position, _distanciaDeteccion);
         Gizmos.color = Color.gray;                                        // Gris = perder focus
         Gizmos.DrawWireSphere(transform.position, _distanciaPerderFocus);
+    }
+
+    private void DropCoins()
+    {
+        if (_coinPrefab == null) return;
+        if (Random.value > _dropChance) return;  
+
+        int amount = Random.Range(_minCoins, _maxCoins + 1);   
+        for (int i = 0; i < amount; i++)
+        {
+            Vector2 offset = Random.insideUnitCircle * 0.5f;    
+            Instantiate(_coinPrefab, (Vector2)transform.position + offset, Quaternion.identity);
+        }
     }
 }
